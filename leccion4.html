@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Código de libertad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#03102f;--panel:#0a2f86;--cyan:#33d6ff;--orange:#ff8a1f;--ink:#f2f8ff;--soft:#a9c6ff;--bad:#ff3d6e;--good:#27e0a0;--steel:#8c9bb5}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 22px}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@keyframes shake{25%{translate:-10px 0}50%{translate:10px 0}75%{translate:-6px 0}}
+@keyframes pin{50%{scale:1.3}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1000px;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#1550c8 0%,#061a4a 45%,var(--deep) 100%)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:4px solid var(--orange)}
+.bar .t{font-weight:700;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--deep);border:2px solid var(--cyan);border-radius:999px;padding:3px 12px;font-weight:700;font-size:18px;white-space:nowrap}
+#mute{min-height:40px;padding:4px 12px;background:var(--deep);color:var(--ink);border:2px solid var(--soft);border-radius:999px}
+main{flex:1;overflow-y:auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:14px}
+</style>
+<div id="app">
+  <div class="bar">
+    <div class="t">🔓 Código de libertad</div>
+    <span class="pill" id="prog">0/4</span>
+    <span class="pill" id="score">0</span>
+    <button id="mute" aria-label="Sonido">🔊</button>
+  </div>
+  <main>
+<style>
+.vault{position:relative;border-radius:26px;overflow:hidden;background:#1b2233;border:4px solid #3a4866;min-height:250px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 38px,#4b5a78 38px 46px);opacity:.55;transition:translate 1.2s ease-in}
+.vault.open .bars{translate:0 -105%}
+.pedro{position:absolute;bottom:6px;right:12px;font-size:56px;line-height:1;filter:drop-shadow(0 3px 4px #0008);transition:translate 1.4s ease-in .6s}
+.vault.open .pedro{translate:-60vw 0}
+.angel{position:absolute;top:10px;left:14px;font-size:46px;opacity:0;transition:opacity .8s .2s}
+.vault.open .angel{opacity:1}
+.light{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#fff6c4 0%,transparent 55%);opacity:0;transition:opacity 1s}
+.vault.open .light{opacity:.9}
+.chains{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:22px 0;pointer-events:none}
+.chain{position:relative;height:30px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#b9c4d8 0 16px,#6f7d97 16px 20px,transparent 20px 24px);border-block:3px solid #55627c;rotate:-3deg;transition:translate .9s ease-in,opacity .9s,rotate .9s}
+.chain:nth-child(even){rotate:3deg}
+.chain span{background:#55627c;color:#fff;font-weight:700;font-size:14px;border-radius:999px;padding:1px 12px}
+.chain.broken{translate:0 260px;opacity:0;rotate:25deg}
+.lock{position:relative;z-index:2;width:min(300px,86%);text-align:center}
+.shackle{width:46%;height:58px;margin:0 auto -10px;border:14px solid #c9d2e3;border-bottom:0;border-radius:80px 80px 0 0;transition:translate .5s}
+.vault.open .shackle{translate:0 -22px}
+.body{background:linear-gradient(#ffae4d,#ff8a1f);border-radius:22px;padding:14px 12px 12px;box-shadow:0 8px 0 #a04c00,0 0 30px rgba(255,138,31,.5)}
+.lcd{display:flex;justify-content:center;gap:8px}
+.lcd span{width:52px;height:64px;display:grid;place-items:center;border-radius:12px;background:#06210f;color:#3dff8c;font:700 42px "Share Tech Mono",monospace;text-shadow:0 0 10px #3dff8c;border:3px solid #0d3b1d}
+.lcd span.on{animation:pin .45s}
+.lcd span.hid{color:#1d5a32;text-shadow:none}
+.status{margin-top:8px;font-weight:700;color:#3a1600;font-size:15px}
+.vault.glitch{animation:glitch .5s steps(2) 2}
+.vault.glitch .lcd span{background:#3b0612;color:var(--bad);text-shadow:0 0 10px var(--bad)}
+@keyframes glitch{0%{translate:0;filter:none}20%{translate:-8px 2px;filter:hue-rotate(90deg)}40%{translate:6px -3px;filter:invert(.2)}60%{translate:-4px 0;filter:hue-rotate(-60deg)}80%{translate:5px 2px}100%{translate:0;filter:none}}
+</style>
+    <section class="vault" id="vault">
+      <div class="light"></div>
+      <div class="angel">👼</div>
+      <div class="bars"></div>
+      <div class="pedro">🧔</div>
+      <div class="chains" id="chains"></div>
+      <div class="lock">
+        <div class="shackle"></div>
+        <div class="body">
+          <div class="lcd" id="lcd"></div>
+          <div class="status" id="status">CANDADO CERRADO</div>
+        </div>
+      </div>
+    </section>
+<style>
+.qcard{background:var(--panel);border:3px solid var(--cyan);border-radius:24px;padding:16px;box-shadow:0 0 30px rgba(51,214,255,.3)}
+.qn{color:var(--cyan);font-weight:600;font-size:14px}
+.qt{font-size:clamp(19px,4.6vw,24px);font-weight:700;line-height:1.25;margin:4px 0 12px}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;background:var(--deep);color:var(--ink);border:3px solid #2d5ac2;font-size:clamp(16px,4vw,19px);font-weight:600;line-height:1.25;padding:12px 14px}
+.opts button:hover{border-color:var(--cyan)}
+.opts button.ok{background:#0b4a3a;border-color:var(--good)}
+.opts button.no{background:#4a0b25;border-color:var(--bad);animation:shake .4s}
+#fb{min-height:28px;margin-top:10px;font-weight:700;text-align:center}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:340px;margin:0 auto}
+.pad button{min-height:62px;font-size:28px;font-weight:700;background:var(--deep);color:var(--ink);border:3px solid #2d5ac2}
+.pad button.k-ok{background:var(--good);color:#032a1d;border-color:var(--good)}
+.pad button.k-del{background:#2a1530;border-color:var(--bad)}
+.entry{display:flex;justify-content:center;gap:8px;margin:4px 0 14px}
+.entry span{width:52px;height:60px;display:grid;place-items:center;border-radius:12px;background:#fff;color:#0b1d4a;font:700 36px "Share Tech Mono",monospace;border:3px solid var(--cyan)}
+#pad[hidden],#qbox[hidden]{display:none}
+</style>
+    <section class="qcard">
+      <div id="qbox">
+        <div class="qn" id="qn">Pregunta</div>
+        <div class="qt" id="qt"></div>
+        <div class="opts" id="opts"></div>
+      </div>
+      <div id="pad" hidden>
+        <div class="qt" style="text-align:center">¡Tienes el código! Escríbelo para abrir el candado 🔐</div>
+        <p id="hint" style="text-align:center;margin:0 0 8px;color:var(--soft)"></p>
+        <div class="entry" id="entry"></div>
+        <div class="pad" id="keys"></div>
+      </div>
+      <div id="fb"></div>
+    </section>
+  </main>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(3,16,47,.9);z-index:10;overflow-y:auto}
+.scr[hidden]{display:none}
+.card{position:relative;width:min(580px,100%);margin:auto 0;background:var(--panel);border:4px solid var(--cyan);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 0 40px rgba(51,214,255,.4)}
+.card h1{margin:0;font-size:clamp(30px,7.5vw,46px);line-height:1.05;color:var(--orange);text-shadow:0 3px 0 #7a3300}
+.day{display:inline-block;margin:10px 0 6px;background:var(--deep);color:var(--cyan);border-radius:999px;padding:4px 14px;font-weight:600}
+.card p{margin:10px 0}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.go{background:var(--orange);color:#fff;font-weight:700;font-size:20px;box-shadow:0 5px 0 #a04c00;line-height:1.1;flex:1 1 120px}
+.go small{font-size:14px;font-weight:600;opacity:.9}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #a04c00}
+.alt{background:var(--deep);color:var(--ink);border:2px solid var(--cyan);font-weight:600;font-size:18px;flex:1 1 120px}
+#name{width:100%;font:inherit;font-size:20px;font-weight:600;text-align:center;padding:12px;border-radius:16px;border:3px solid var(--cyan);background:var(--deep);color:var(--ink);margin:6px 0 4px}
+#name:focus{outline:3px solid var(--orange);outline-offset:2px}
+#name.bad{animation:shake .4s;border-color:var(--bad)}
+#nameMsg{min-height:20px;font-size:14px;color:#ffb3c6}
+.verse{background:var(--deep);border-radius:20px;padding:14px;margin:14px 0;font-size:18px}
+.verse small{display:block;color:var(--cyan);margin-top:6px;font-size:15px}
+.free{font-size:clamp(22px,5.5vw,28px);font-weight:700;color:#fff;background:var(--good);color:#032a1d;border-radius:16px;padding:10px 12px;margin:12px 0}
+#big{font-size:52px;font-weight:700;color:var(--orange);line-height:1}
+#stars{font-size:34px;letter-spacing:4px}
+#place{font-size:21px;font-weight:700;color:var(--cyan);margin-top:6px}
+.rules{text-align:left;background:var(--deep);border-radius:18px;padding:10px 14px;margin:12px 0;font-size:15px}
+.rules div{margin:3px 0}
+.rank{background:var(--deep);border-radius:20px;padding:12px;margin:14px 0 4px;text-align:left}
+.rank h2{margin:0 0 8px;font-size:20px;color:var(--cyan);text-align:center}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{min-height:36px;padding:4px 14px;border-radius:999px;background:transparent;color:var(--soft);border:2px solid #24407a;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:var(--deep);border-color:var(--cyan);font-weight:700}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;font-size:16px}
+.rank li:nth-child(odd){background:rgba(51,214,255,.07)}
+.rank li.me{background:var(--orange);color:#fff;font-weight:700}
+.rank .p{font-weight:700;text-align:center}
+.rank .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .s{font-weight:700}
+.rank .empty{text-align:center;color:var(--soft);padding:8px}
+.clr{display:block;margin:8px auto 0;min-height:36px;padding:4px 14px;font-size:14px;background:transparent;color:var(--soft);border:1px solid #24407a;border-radius:999px}
+.clr.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+</style>
+<div class="scr" id="start">
+  <div class="card">
+    <h1>Código de libertad</h1>
+    <span class="day">Día 4 · Soy libre · Hechos 12:1-11</span>
+    <p>Pedro está en la cárcel, atado con cadenas. ¡Descubre el código del candado para que salga libre!</p>
+    <div class="rules">
+      <div>✅ Cada respuesta correcta revela un número y rompe una cadena.</div>
+      <div id="ruleErr">⚠️ Si te equivocas, el candado se reinicia.</div>
+      <div>🔐 Con los 4 números, escribe el código y ¡abre la puerta!</div>
+    </div>
+    <label for="name" style="font-weight:600">¿Cómo te llamas?</label>
+    <input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre">
+    <div id="nameMsg"></div>
+    <div class="lv">
+      <button class="go" data-lv="0">Fácil<br><small>5 a 7 años</small></button>
+      <button class="go" data-lv="1">Normal<br><small>8 a 10 años</small></button>
+      <button class="go" data-lv="2">Difícil<br><small>11 a 12 años</small></button>
+    </div>
+    <div class="rank" id="rankStart"></div>
+  </div>
+</div>
+<div class="scr" id="end" hidden>
+  <div class="card">
+    <h1>¡Pedro es libre!</h1>
+    <div class="free">⛓️‍💥 ¡Jesús te hace libre de verdad!</div>
+    <div class="verse">"Por eso, si yo, el Hijo de Dios, les perdono sus pecados, serán libres de verdad."<small>Juan 8:36 (TLA)</small></div>
+    <div id="stars"></div>
+    <div id="big">0</div>
+    <div id="place"></div>
+    <div class="lv">
+      <button class="go" id="next">Siguiente jugador</button>
+      <button class="alt" id="again">Jugar otra vez</button>
+    </div>
+    <div class="rank" id="rankEnd"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#ff3d6e;color:#fff;padding:8px 12px;border-radius:12px;font:14px sans-serif";d.textContent="Error: "+(e.message||"desconocido");document.body.appendChild(d)});
+</script>
+<script>
+{
+// q: pregunta, ok: respuesta correcta, no: incorrectas (la 3.ª solo en Difícil)
+const QS=[
+ {q:"¿Quién mandó a meter a Pedro en la cárcel?",ok:"El rey Herodes",no:["El faraón de Egipto","Goliat","Un soldado romano"]},
+ {q:"¿Qué hacía la iglesia mientras Pedro estaba preso?",ok:"Oraba a Dios por él",no:["Se escondía con miedo","Se olvidó de él","Hacía una fiesta"]},
+ {q:"¿Cómo estaba Pedro la noche antes del juicio?",ok:"Durmiendo entre dos soldados, con cadenas",no:["Escapando por una ventana","Cantando en la plaza","Comiendo un gran banquete"]},
+ {q:"¿Quién llegó a la cárcel a ayudar a Pedro?",ok:"Un ángel del Señor",no:["El rey Herodes","Su mamá","Un león"]},
+ {q:"¿Qué pasó con las cadenas de Pedro?",ok:"Se cayeron de sus manos",no:["Las cortó con una espada","Se quedaron puestas","Un guardia las abrió con llave"]},
+ {q:"¿Qué le dijo el ángel a Pedro?",ok:"«Levántate rápido, vístete y sígueme»",no:["«Quédate quieto y espera»","«Escóndete debajo de la cama»","«Pelea contra los guardias»"]},
+ {q:"¿Qué pasó con la gran puerta de hierro de la ciudad?",ok:"Se abrió sola",no:["La rompieron a golpes","Nunca se abrió","Pedro la saltó"]},
+ {q:"Al principio, ¿qué pensó Pedro que estaba pasando?",ok:"Que era una visión o un sueño",no:["Que era una broma","Que era un juego","Que estaba en otra ciudad"]},
+ {q:"Según Juan 8:36, ¿quién nos hace libres de verdad?",ok:"Jesús, el Hijo de Dios",no:["El dinero","Ser famoso","Hacer lo que yo quiera"]},
+ {q:"¿Qué es lo que nos ata como una cadena?",ok:"El pecado",no:["Los abrazos","La oración","Leer la Biblia"]},
+ {q:"¿Qué hace Jesús cuando le pedimos perdón?",ok:"Nos perdona y nos hace libres",no:["Se enoja para siempre","Nos deja solos","Nos pide que seamos perfectos primero"]},
+ {q:"¿Qué podemos hacer cuando alguien está en problemas, como Pedro?",ok:"Orar por esa persona",no:["Reírnos de él","No hacer nada","Contarle a todos para burlarnos"]}
+];
+const CH=["Mentira","Miedo","Enojo","Culpa"];
+// nopt: opciones por pregunta; reset: cuántos números se pierden al equivocarse (0 = ninguno, 9 = todos); pen: puntos que se pierden
+const DIF=[{nopt:3,reset:0,pen:10},{nopt:3,reset:1,pen:20},{nopt:4,reset:9,pen:30}];
+const RULE=["⚠️ Si te equivocas, pierdes unos puntos, pero no se borra nada.","⚠️ Si te equivocas, el candado pierde el último número.","⚠️ Si te equivocas, ¡el candado se reinicia completo!"];
+const $=id=>document.getElementById(id);
+let g=null,ac=null,muted=false,lock=false;
+
+function beep(f,d=.12,type="square",v=.08){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function drawLock(pop){
+  const n=g?g.got:0;
+  $("lcd").innerHTML=[0,1,2,3].map(i=>`<span class="${i<n?(i===pop?"on":""):"hid"}">${i<n?g.code[i]:"_"}</span>`).join("");
+  $("chains").innerHTML=CH.map((c,i)=>`<div class="chain${i<n?" broken":""}"><span>⛓️ ${c}</span></div>`).join("");
+  $("prog").textContent=n+"/4";
+  if(g)$("score").textContent=g.score;
+}
+function glitch(){
+  const v=$("vault");v.classList.remove("glitch");void v.offsetWidth;v.classList.add("glitch");
+  $("status").textContent="⚠ ERROR · REINICIANDO";
+  setTimeout(()=>{if(g&&!g.done)$("status").textContent="CANDADO CERRADO"},1100);
+}
+function nextQ(){
+  if(g.qi>=g.order.length){g.order=shuffle(QS);g.qi=0}
+  const q=g.order[g.qi++];lock=false;
+  $("qn").textContent=`Número ${g.got+1} de 4`;$("qt").textContent=q.q;
+  const opts=shuffle([{t:q.ok,ok:true},...shuffle(q.no).slice(0,DIF[g.dif].nopt-1).map(t=>({t,ok:false}))]);
+  $("opts").innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.addEventListener("click",()=>pick(b,o.ok));$("opts").appendChild(b)});
+  $("fb").textContent="";
+}
+function pick(b,ok){
+  if(lock)return;lock=true;
+  $("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
+  if(ok){
+    b.classList.add("ok");g.score+=100;g.got++;
+    $("fb").style.color="var(--good)";$("fb").textContent=`¡Correcto! +100 · Número revelado: ${g.code[g.got-1]}`;
+    beep(660,.1,"triangle");setTimeout(()=>beep(990,.15,"triangle"),100);setTimeout(()=>beep(220,.2,"sawtooth",.05),250);
+    drawLock(g.got-1);
+    setTimeout(()=>g.got>=4?showPad():nextQ(),1500);
+  }else{
+    b.classList.add("no");g.err++;g.score=Math.max(0,g.score-DIF[g.dif].pen);
+    const before=g.got;g.got=Math.max(0,g.got-DIF[g.dif].reset);
+    $("fb").style.color="#ffb3c6";
+    $("fb").textContent=before>g.got?(g.got===0&&before>1?"¡Error de sistema! El candado se reinició.":"¡Error de sistema! Se borró un número."):"¡Uy! Esa no es. Pierdes unos puntos, intenta la siguiente.";
+    beep(140,.3,"sawtooth");glitch();drawLock();
+    setTimeout(nextQ,1700);
+  }
+}
+/* ---------- Teclado final ---------- */
+function showPad(){
+  $("qbox").hidden=true;$("pad").hidden=false;$("fb").textContent="";g.typed="";
+  $("status").textContent="ESPERANDO CÓDIGO";$("hint").textContent="Números del candado: "+g.code.join(" · ");drawEntry();
+}
+function drawEntry(){$("entry").innerHTML=[0,1,2,3].map(i=>`<span>${g.typed[i]||""}</span>`).join("")}
+$("keys").innerHTML=["1","2","3","4","5","6","7","8","9","⌫","0","✔"].map(k=>`<button type="button" data-k="${k}" class="${k==="✔"?"k-ok":k==="⌫"?"k-del":""}" aria-label="${k==="⌫"?"Borrar":k==="✔"?"Abrir":k}">${k}</button>`).join("");
+$("keys").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!g||g.done)return;const k=b.dataset.k;
+  if(k==="⌫")g.typed=g.typed.slice(0,-1);
+  else if(k==="✔"){
+    if(g.typed.length<4){$("fb").style.color="var(--orange)";$("fb").textContent="Faltan números: el código tiene 4.";return}
+    if(g.typed===g.code.join(""))return free();
+    g.score=Math.max(0,g.score-DIF[g.dif].pen);g.err++;g.typed="";glitch();beep(140,.3,"sawtooth");
+    $("fb").style.color="#ffb3c6";$("fb").textContent="Código incorrecto. ¡Mira los números del candado y prueba otra vez!";$("score").textContent=g.score;
+  }else if(g.typed.length<4){g.typed+=k;beep(880,.04,"square",.05)}
+  drawEntry();
+});
+function free(){
+  g.done=true;g.score+=100;$("score").textContent=g.score;
+  $("fb").style.color="var(--good)";$("fb").textContent="¡Código correcto! +100";
+  $("status").textContent="ABIERTO ✔";$("vault").classList.add("open");try{document.querySelector("main").scrollTo({top:0,behavior:"smooth"})}catch(e){document.querySelector("main").scrollTop=0}
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18,"triangle"),i*140));
+  setTimeout(end,3200);
+}
+
+/* ---------- Ranking (guardado en este navegador) ---------- */
+const RK="libertad-ranking",DN=["Fácil","Normal","Difícil"];
+let rank=[],view=0,player="";
+function saveRank(){try{localStorage.setItem(RK,JSON.stringify(rank))}catch(e){}}
+function loadRank(){try{const r=JSON.parse(localStorage.getItem(RK));if(Array.isArray(r))rank=r.filter(x=>x&&typeof x.n==="string")}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const top=d=>rank.filter(r=>r.d===d).sort((a,b)=>b.s-a.s||a.t-b.t);
+const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
+function drawRank(box,d,hl){
+  const list=top(d),myI=hl?list.findIndex(r=>r.id===hl):-1;
+  let rows=list.slice(0,10).map((r,i)=>`<li class="${r.id===hl?"me":""}"><span class="p">${medal(i)}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`).join("");
+  if(myI>=10){const r=list[myI];rows+=`<li class="me"><span class="p">${myI+1}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`}
+  box.innerHTML=`<h2>🏆 Ranking</h2><div class="tabs">${DN.map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===d}">${n}</button>`).join("")}</div>`+
+    (rows?`<ol>${rows}</ol>`:`<div class="empty">Aún no hay puntajes. ¡Sé el primero!</div>`)+
+    (box.id==="rankStart"&&rank.length?`<button type="button" class="clr" id="clr">Borrar ranking</button>`:"");
+  box.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.tab;drawRank(box,view,hl);if(box.id==="rankStart")$("ruleErr").textContent=RULE[view]}));
+  const c=box.querySelector("#clr");
+  if(c)c.addEventListener("click",()=>{
+    if(!c.classList.contains("sure")){c.classList.add("sure");c.textContent="¿Seguro? Toca otra vez para borrar todo";setTimeout(()=>{if(c.isConnected){c.classList.remove("sure");c.textContent="Borrar ranking"}},4000);return}
+    rank=[];saveRank();drawRank(box,view)});
+}
+
+function begin(dif){
+  g={dif,got:0,score:0,err:0,qi:0,order:shuffle(QS),code:[0,1,2,3].map(()=>String(Math.floor(Math.random()*10))),typed:"",done:false};
+  $("start").hidden=true;$("end").hidden=true;$("vault").classList.remove("open","glitch");
+  $("qbox").hidden=false;$("pad").hidden=true;$("status").textContent="CANDADO CERRADO";
+  drawLock();nextQ();beep(523,.1);beep(784,.15);
+}
+function end(){
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  rank.push({id,n:player,s:g.score,d:g.dif,t:Date.now()});
+  rank=[0,1,2].flatMap(d=>top(d).slice(0,50));saveRank();
+  const pos=top(g.dif).findIndex(r=>r.id===id)+1;
+  const stars=g.err===0?3:g.err<=2?2:1;
+  $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("big").textContent=g.score;
+  $("place").textContent=pos===1?`¡${player}, eres el número 1! 🥇`:`${player}, quedaste en el lugar #${pos}`;
+  view=g.dif;drawRank($("rankEnd"),g.dif,id);
+  $("end").hidden=false;$("end").scrollTop=0;$("next").focus();
+}
+function showStart(clear){
+  $("end").hidden=true;$("start").hidden=false;
+  if(clear)$("name").value="";
+  $("nameMsg").textContent="";drawRank($("rankStart"),view);$("ruleErr").textContent=RULE[view];
+  g=null;$("vault").classList.remove("open");drawLock();
+  setTimeout(()=>$("name").focus(),50);
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.addEventListener("click",()=>{
+  const n=$("name").value.trim().replace(/\s+/g," ");
+  if(!n){const i=$("name");i.classList.remove("bad");void i.offsetWidth;i.classList.add("bad");$("nameMsg").textContent="Primero escribe tu nombre 🙂";i.focus();return}
+  player=n;begin(+b.dataset.lv);
+}));
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector("[data-lv='"+view+"']").click()});
+$("name").addEventListener("input",()=>{$("nameMsg").textContent="";$("name").classList.remove("bad")});
+$("again").addEventListener("click",()=>begin(g?g.dif:0));
+$("next").addEventListener("click",()=>showStart(true));
+$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"});
+function start(d){
+  loadRank();drawLock();$("ruleErr").textContent=RULE[view];
+  if(d&&typeof d.name==="string")$("name").value=d.name;
+  drawRank($("rankStart"),view);
+}
+const NK="actualizados-nombre";
+$("name").addEventListener("change",()=>{try{localStorage.setItem(NK,$("name").value)}catch(e){}});
+let savedName="";try{savedName=localStorage.getItem(NK)||""}catch(e){}
+start({name:savedName});
+}
+</script>
+</body>
+</html>

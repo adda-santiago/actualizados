@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Antivirus del corazón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061a4a;--deep:#03102f;--cyan:#33d6ff;--orange:#ff8a1f;--ink:#f2f8ff;--soft:#a9c6ff;--bad:#ff3d6e;--good:#27e0a0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 22px}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:900px;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#1550c8 0%,var(--bg) 45%,var(--deep) 100%)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0a2f86;border-bottom:4px solid var(--orange)}
+.bar .t{font-weight:700;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--deep);border:2px solid var(--cyan);border-radius:999px;padding:3px 12px;font-weight:700;font-size:18px;white-space:nowrap}
+#mute{min-height:40px;padding:4px 12px;background:var(--deep);color:var(--ink);border:2px solid var(--soft);border-radius:999px}
+#arena{position:relative;flex:1;overflow:hidden;background-image:linear-gradient(rgba(51,214,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(51,214,255,.08) 1px,transparent 1px);background-size:40px 40px}
+.it{position:absolute;left:0;top:0;width:96px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 6px;border-radius:22px;font-weight:700;font-size:14px;text-align:center;line-height:1.1;cursor:pointer;will-change:transform}
+.it .e{font-size:40px;line-height:1}
+.it.bad{background:#3a0b2a;border:3px solid var(--bad);box-shadow:0 0 18px rgba(255,61,110,.55);color:#ffd3df}
+.it.good{background:#063a3a;border:3px solid var(--good);box-shadow:0 0 18px rgba(39,224,160,.45);color:#cffff0}
+.it.pop{animation:pop .35s forwards;pointer-events:none}
+@keyframes pop{to{scale:1.8;opacity:0;rotate:15deg}}
+.fx{position:absolute;font-weight:700;font-size:20px;pointer-events:none;animation:up .9s forwards;text-shadow:0 2px 6px #000;white-space:nowrap}
+@keyframes up{to{translate:0 -60px;opacity:0}}
+#core{position:absolute;left:0;right:0;bottom:0;height:116px;display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(transparent,rgba(51,214,255,.25));border-top:3px dashed var(--cyan)}
+#heartSvg{width:104px;height:94px;filter:drop-shadow(0 0 14px rgba(255,92,138,.8));overflow:visible}
+#fill{transition:transform .35s ease-out}
+#core .lbl{display:flex;flex-direction:column;font-weight:700;color:var(--soft);font-size:15px;line-height:1.15}
+#pct{font-size:30px;color:#ff8fb0}
+#core.hit{animation:shake .4s}
+@keyframes shake{25%{translate:-10px 0}50%{translate:10px 0}75%{translate:-6px 0}}
+#core.ok #heartSvg{animation:beat .4s}
+@keyframes beat{50%{scale:1.15}}
+#banner{position:absolute;left:50%;top:38%;translate:-50% -50%;font-weight:700;font-size:clamp(30px,8vw,52px);color:var(--orange);text-shadow:0 4px 0 #7a3300,0 0 30px rgba(255,138,31,.6);white-space:nowrap;pointer-events:none;opacity:0}
+#banner.show{animation:ban 1.6s}
+@keyframes ban{0%{opacity:0;scale:.5}15%{opacity:1;scale:1.1}25%{scale:1}80%{opacity:1}100%{opacity:0}}
+</style>
+<div id="app">
+  <div class="bar">
+    <div class="t">🛡️ Antivirus del corazón</div>
+    <span class="pill" id="lvl">Nivel 1</span>
+    <span class="pill" id="score">0</span>
+    <button id="mute" aria-label="Sonido">🔊</button>
+  </div>
+  <div id="arena">
+    <div id="banner"></div>
+    <div id="core">
+      <svg id="heartSvg" viewBox="0 0 100 90" aria-hidden="true">
+        <defs><clipPath id="hc"><path d="M50 86C20 64 4 48 4 28C4 14 15 4 28 4C38 4 46 10 50 18C54 10 62 4 72 4C85 4 96 14 96 28C96 48 80 64 50 86Z"/></clipPath>
+        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa2"/><stop offset="1" stop-color="#e0124f"/></linearGradient></defs>
+        <path d="M50 86C20 64 4 48 4 28C4 14 15 4 28 4C38 4 46 10 50 18C54 10 62 4 72 4C85 4 96 14 96 28C96 48 80 64 50 86Z" fill="#2a0d2a"/>
+        <g clip-path="url(#hc)"><rect id="fill" x="0" y="0" width="100" height="95" fill="url(#lg)" style="transform:translateY(45px)"/></g>
+        <path d="M50 86C20 64 4 48 4 28C4 14 15 4 28 4C38 4 46 10 50 18C54 10 62 4 72 4C85 4 96 14 96 28C96 48 80 64 50 86Z" fill="none" stroke="#ff8fb0" stroke-width="4"/>
+      </svg>
+      <span class="lbl"><span id="pct">50%</span>Mi corazón</span>
+    </div>
+  </div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(3,16,47,.88);z-index:10;overflow-y:auto}
+.scr[hidden]{display:none}
+.card{width:min(560px,100%);background:#0a2f86;border:4px solid var(--cyan);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 0 40px rgba(51,214,255,.4)}
+.card h1{margin:0;font-size:clamp(32px,8vw,48px);line-height:1.05;color:var(--orange);text-shadow:0 3px 0 #7a3300}
+.day{display:inline-block;margin:10px 0 6px;background:var(--deep);color:var(--cyan);border-radius:999px;padding:4px 14px;font-weight:600}
+.card p{margin:10px 0;color:var(--ink)}
+.rules{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0;text-align:left;font-size:15px}
+.rules div{border-radius:18px;padding:10px 12px}
+.rules .b{background:#3a0b2a;border:2px solid var(--bad)}
+.rules .g{background:#063a3a;border:2px solid var(--good)}
+.rules strong{display:block;font-size:17px}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.go{background:var(--orange);color:#fff;font-weight:700;font-size:20px;box-shadow:0 5px 0 #a04c00}
+.go small{font-size:14px;font-weight:600;opacity:.9}
+.lv .go{line-height:1.1;flex:1 1 120px}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #a04c00}
+.alt{background:var(--deep);color:var(--ink);border:2px solid var(--cyan);font-weight:600;font-size:18px}
+.verse{background:var(--deep);border-radius:20px;padding:14px;margin:14px 0;font-size:18px}
+.verse small{display:block;color:var(--cyan);margin-top:6px;font-size:15px}
+#big{font-size:56px;font-weight:700;color:var(--orange);line-height:1}
+#stars{font-size:36px;letter-spacing:4px}
+#name{width:100%;font:inherit;font-size:20px;font-weight:600;text-align:center;padding:12px;border-radius:16px;border:3px solid var(--cyan);background:var(--deep);color:var(--ink);margin:6px 0 4px}
+#name:focus{outline:3px solid var(--orange);outline-offset:2px}
+#name.bad{animation:shake .4s;border-color:var(--bad)}
+#nameMsg{min-height:20px;font-size:14px;color:#ffb3c6}
+.rank{background:var(--deep);border-radius:20px;padding:12px;margin:14px 0 4px;text-align:left}
+.rank h2{margin:0 0 8px;font-size:20px;color:var(--cyan);text-align:center}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.tabs button{min-height:36px;padding:4px 14px;border-radius:999px;background:transparent;color:var(--soft);border:2px solid #24407a;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:var(--deep);border-color:var(--cyan);font-weight:700}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;font-size:16px}
+.rank li:nth-child(odd){background:rgba(51,214,255,.07)}
+.rank li.me{background:var(--orange);color:#fff;font-weight:700}
+.rank .p{font-weight:700;text-align:center}
+.rank .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .l{font-size:13px;opacity:.8}
+.rank .s{font-weight:700}
+.rank .empty{text-align:center;color:var(--soft);padding:8px}
+.clr{display:block;margin:8px auto 0;min-height:36px;padding:4px 14px;font-size:14px;background:transparent;color:var(--soft);border:1px solid #24407a;border-radius:999px}
+.clr.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+#place{font-size:22px;font-weight:700;color:var(--cyan);margin-top:6px}
+</style>
+<div class="scr" id="start">
+  <div class="card">
+    <h1>Antivirus del corazón</h1>
+    <span class="day">Día 2 · Soy guardado · Daniel 1</span>
+    <p>Daniel decidió cuidar su corazón en Babilonia. ¡Ahora te toca a ti proteger el tuyo!</p>
+    <div class="rules">
+      <div class="b"><strong>🦠 ¡Toca los virus!</strong>Si llegan abajo, tu corazón se vacía.</div>
+      <div class="g"><strong>📖 Deja pasar lo bueno</strong>Cada cosa buena que llega llena tu corazón.</div>
+    </div>
+    <p>Llena el corazón para subir de nivel. ¡Cada nivel es más rápido!</p>
+    <label for="name" style="font-weight:600">¿Cómo te llamas?</label>
+    <input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre">
+    <div id="nameMsg"></div>
+    <div class="lv">
+      <button class="go" data-lv="0">Fácil<br><small>5 a 7 años</small></button>
+      <button class="go" data-lv="1">Normal<br><small>8 a 10 años</small></button>
+      <button class="go" data-lv="2">Difícil<br><small>11 a 12 años</small></button>
+    </div>
+    <div class="rank" id="rankStart"></div>
+  </div>
+</div>
+<div class="scr" id="end" hidden>
+  <div class="card">
+    <h1>¡Tu corazón se vació!</h1>
+    <div id="stars"></div>
+    <div id="big">0</div>
+    <div id="place"></div>
+    <p id="detail"></p>
+    <div class="lv">
+      <button class="go" id="next">Siguiente jugador</button>
+      <button class="alt" id="again">Jugar otra vez</button>
+    </div>
+    <div class="rank" id="rankEnd"></div>
+    <div class="verse">"Y sobre todas las cosas, cuida tu mente, porque ella es la fuente de la vida."<small>Proverbios 4:23 (TLA)</small></div>
+  </div>
+</div>
+
+<script>
+{
+const RAF=cb=>setTimeout(()=>cb(performance.now()),16),CAF=clearTimeout;
+const BAD=[["🦠","Mentira"],["😈","Burla"],["🤬","Groserías"],["📵","Contenido malo"],["😒","Envidia"],["😡","Enojo"],["🙈","Desobedecer"],["👎","Chisme"],["🎭","Hipocresía"],["💢","Pelear"]];
+const GOOD=[["📖","Biblia"],["🙏","Oración"],["❤️","Amor"],["🤝","Ayudar"],["🎵","Alabanza"],["😊","Gratitud"],["✅","Obedecer"],["🫶","Perdonar"],["🌟","Verdad"],["👨‍👩‍👧","Familia"]];
+// fall: seconds to cross the screen at speed 1; spawn: ms between items at speed 1; side: sideways px/s at speed 1
+const DIF=[{fall:7,spawn:1400,side:45,ramp:.035,bad:.6,fillUp:12,drain:20},{fall:5.5,spawn:1050,side:70,ramp:.05,bad:.62,fillUp:10,drain:25},{fall:4.3,spawn:820,side:100,ramp:.07,bad:.66,fillUp:8,drain:30}];
+const MAXSP=4;
+const $=id=>document.getElementById(id);
+const arena=$("arena"),core=$("core"),fill=$("fill");
+let st={best:[0,0]},g=null,ac=null,muted=false,raf=0;
+
+function beep(f,d=.12,type="square",v=.08){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function fx(x,y,txt,col){
+  const d=document.createElement("div");d.className="fx";d.textContent=txt;d.style.color=col;
+  d.style.left=Math.max(4,Math.min(x,arena.clientWidth-170))+"px";d.style.top=y+"px";
+  arena.appendChild(d);setTimeout(()=>d.remove(),900);
+}
+function banner(t){const b=$("banner");b.textContent=t;b.classList.remove("show");void b.offsetWidth;b.classList.add("show")}
+function speed(){return Math.min(MAXSP,1+g.el*DIF[g.dif].ramp+(g.level-1)*.25)}
+function hud(){
+  $("score").textContent=g.score;
+  $("lvl").textContent="Nivel "+g.level;
+  const p=Math.max(0,Math.min(100,g.heart));
+  fill.style.transform=`translateY(${(90-p*.9).toFixed(1)}px)`;
+  $("pct").textContent=Math.round(p)+"%";
+}
+function spawn(){
+  const D=DIF[g.dif],sp=speed(),bad=Math.random()<D.bad;
+  const [e,n]=(bad?BAD:GOOD)[Math.floor(Math.random()*10)];
+  const el=document.createElement("div");el.className="it "+(bad?"bad":"good");
+  el.innerHTML='<span class="e"></span><span></span>';el.children[0].textContent=e;el.children[1].textContent=n;
+  const w=arena.clientWidth,x=8+Math.random()*Math.max(0,w-112);
+  const vx=(Math.random()<.5?-1:1)*D.side*(.6+Math.random()*.8)*Math.min(sp,2.5);
+  const o={el,bad,x,y:-110,vy:(arena.clientHeight+20)/D.fall*sp,vx,ph:Math.random()*6,dead:false,name:n};
+  el.style.transform=`translate(${x}px,${o.y}px)`;
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();tap(o)});
+  arena.appendChild(el);g.items.push(o);
+}
+function tap(o){
+  if(o.dead||!g||g.over)return;o.dead=true;o.el.classList.add("pop");setTimeout(()=>o.el.remove(),350);
+  if(o.bad){g.score+=10;g.blocked++;fx(o.x,o.y,"¡Bloqueado! +10","#ff9fb8");beep(880,.08);beep(1320,.1)}
+  else{g.score=Math.max(0,g.score-5);g.mist++;fx(o.x,o.y,"¡"+o.name+" es bueno! −5","#ffd27a");beep(180,.25,"sawtooth")}
+  hud();
+}
+function pulse(c){core.classList.remove("hit","ok");void core.offsetWidth;core.classList.add(c)}
+function land(o){
+  o.dead=true;o.el.remove();
+  if(g.over)return;
+  const D=DIF[g.dif],y=arena.clientHeight-160;
+  if(o.bad){
+    g.heart-=D.drain;pulse("hit");fx(o.x,y,"¡Entró "+o.name.toLowerCase()+"! 💔","#ff3d6e");beep(110,.35,"sawtooth",.1);
+    if(g.heart<=0){g.heart=0;hud();return end()}
+  }else{
+    g.heart+=D.fillUp;g.score+=5;g.saved++;pulse("ok");fx(o.x,y,o.name+" +5 💖","#27e0a0");beep(660,.1,"sine",.1);
+    if(g.heart>=100){
+      g.level++;g.score+=50;g.heart=50;
+      banner("¡Nivel "+g.level+"! +50");beep(523,.12,"triangle");setTimeout(()=>beep(784,.12,"triangle"),120);setTimeout(()=>beep(1046,.2,"triangle"),240);
+    }
+  }
+  hud();
+}
+function loop(t){
+  if(!g||g.over)return;
+  const dt=Math.min(.05,(t-(g.t||t))/1000);g.t=t;g.el+=dt;
+  const sp=speed();
+  g.next-=dt*1000;
+  if(g.next<=0){spawn();g.next=Math.max(320,DIF[g.dif].spawn/sp)}
+  const floor=arena.clientHeight-116-60,maxX=arena.clientWidth-100;
+  for(const o of g.items){
+    if(o.dead)continue;
+    o.y+=o.vy*dt;o.ph+=dt*3;
+    o.x+=(o.vx+Math.sin(o.ph)*25)*dt;
+    if(o.x<4){o.x=4;o.vx=Math.abs(o.vx)}
+    if(o.x>maxX){o.x=maxX;o.vx=-Math.abs(o.vx)}
+    o.el.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`;
+    if(o.y>floor){land(o);if(g.over)return}
+  }
+  g.items=g.items.filter(o=>!o.dead);
+  raf=RAF(loop);
+}
+function begin(dif){
+  CAF(raf);
+  arena.querySelectorAll(".it,.fx").forEach(e=>e.remove());
+  g={dif,score:0,heart:50,level:1,el:0,items:[],next:400,t:0,blocked:0,saved:0,mist:0,over:false};
+  $("start").hidden=true;$("end").hidden=true;hud();beep(523,.1);beep(784,.15);
+  raf=RAF(loop);
+}
+/* ---------- Ranking (guardado en este navegador) ---------- */
+const RK="avc-ranking",DN=["Fácil","Normal","Difícil"];
+let rank=[],view=0,player="",lastId=null;
+function saveRank(){try{localStorage.setItem(RK,JSON.stringify(rank))}catch(e){}}
+function loadRank(){try{const r=JSON.parse(localStorage.getItem(RK));if(Array.isArray(r))rank=r.filter(x=>x&&typeof x.n==="string")}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function top(d){return rank.filter(r=>r.d===d).sort((a,b)=>b.s-a.s||a.t-b.t)}
+const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
+function drawRank(box,d,hl){
+  const list=top(d),shown=list.slice(0,10),myI=hl?list.findIndex(r=>r.id===hl):-1;
+  let rows=shown.map((r,i)=>`<li class="${r.id===hl?"me":""}"><span class="p">${medal(i)}</span><span class="n">${esc(r.n)}</span><span class="l">Nv ${r.l|0}</span><span class="s">${r.s|0}</span></li>`).join("");
+  if(myI>=10){const r=list[myI];rows+=`<li class="me"><span class="p">${myI+1}</span><span class="n">${esc(r.n)}</span><span class="l">Nv ${r.l|0}</span><span class="s">${r.s|0}</span></li>`}
+  box.innerHTML=`<h2>🏆 Ranking</h2><div class="tabs">${DN.map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===d}">${n}</button>`).join("")}</div>`+
+    (rows?`<ol>${rows}</ol>`:`<div class="empty">Aún no hay puntajes. ¡Sé el primero!</div>`)+
+    (box.id==="rankStart"&&rank.length?`<button type="button" class="clr" id="clr">Borrar ranking</button>`:"");
+  box.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.tab;drawRank(box,view,hl)}));
+  const c=box.querySelector("#clr");
+  if(c)c.addEventListener("click",()=>{
+    if(!c.classList.contains("sure")){c.classList.add("sure");c.textContent="¿Seguro? Toca otra vez para borrar todo";setTimeout(()=>{if(c.isConnected){c.classList.remove("sure");c.textContent="Borrar ranking"}},4000);return}
+    rank=[];saveRank();drawRank(box,view)});
+}
+function end(){
+  g.over=true;CAF(raf);
+  const s=g.score,id=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  rank.push({id,n:player,s,l:g.level,d:g.dif,t:Date.now()});
+  // conserva los 50 mejores por dificultad
+  rank=[0,1,2].flatMap(d=>top(d).slice(0,50));saveRank();lastId=id;
+  const pos=top(g.dif).findIndex(r=>r.id===id)+1;
+  const stars=g.level>=5?3:g.level>=3?2:1;
+  $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("big").textContent=s;
+  $("place").textContent=pos===1?`¡${player}, eres el número 1! 🥇`:`${player}, quedaste en el lugar #${pos}`;
+  $("detail").textContent=`Llegaste al nivel ${g.level}. Bloqueaste ${g.blocked} virus y guardaste ${g.saved} cosas buenas.`;
+  view=g.dif;drawRank($("rankEnd"),g.dif,id);
+  setTimeout(()=>{$("end").hidden=false;$("next").focus()},600);
+  beep(pos===1?784:220,.3,"triangle",.1);
+}
+function showStart(clear){
+  $("end").hidden=true;$("start").hidden=false;
+  if(clear)$("name").value="";
+  $("nameMsg").textContent="";
+  drawRank($("rankStart"),view);
+  setTimeout(()=>$("name").focus(),50);
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.addEventListener("click",()=>{
+  const n=$("name").value.trim().replace(/\s+/g," ");
+  if(!n){const i=$("name");i.classList.remove("bad");void i.offsetWidth;i.classList.add("bad");$("nameMsg").textContent="Primero escribe tu nombre 🙂";i.focus();return}
+  player=n;begin(+b.dataset.lv);
+}));
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector("[data-lv='"+view+"']").click()});
+$("name").addEventListener("input",()=>{$("nameMsg").textContent="";$("name").classList.remove("bad")});
+$("again").addEventListener("click",()=>begin(g?g.dif:0));
+$("next").addEventListener("click",()=>showStart(true));
+$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"});
+document.addEventListener("visibilitychange",()=>{if(!g||g.over)return;if(document.hidden)CAF(raf);else{g.t=0;raf=RAF(loop)}});
+function start(d){
+  loadRank();
+  if(d&&typeof d.name==="string")$("name").value=d.name;
+  drawRank($("rankStart"),view);
+}
+const NK="actualizados-nombre";
+$("name").addEventListener("change",()=>{try{localStorage.setItem(NK,$("name").value)}catch(e){}});
+let savedName="";try{savedName=localStorage.getItem(NK)||""}catch(e){}
+start({name:savedName});
+}
+</script>
+</body>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Actualizados · Juegos del campamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#03102f;--panel:#0a2f86;--navy:#0b2a6b;--cyan:#33d6ff;--orange:#ff8a1f;--ink:#f2f8ff;--soft:#a9c6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;background:radial-gradient(120% 70% at 50% 0%,#1d63e0 0%,#08245f 45%,var(--deep) 100%) fixed;overflow-x:clip}
+button,a{font:inherit}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 16px 10px;text-align:center;background-image:linear-gradient(rgba(51,214,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(51,214,255,.09) 1px,transparent 1px);background-size:40px 40px}
+.bot{font-size:64px;line-height:1;filter:drop-shadow(0 0 18px rgba(51,214,255,.7))}
+h1{margin:8px 0 0;font-size:clamp(40px,11vw,76px);line-height:1;color:#fff;letter-spacing:1px;-webkit-text-stroke:3px var(--orange);paint-order:stroke fill;text-shadow:0 5px 0 #a04c00}
+.sub{display:inline-block;margin-top:12px;background:#2847b8;border-radius:14px;padding:6px 16px;font-weight:600;font-size:clamp(16px,4vw,20px)}
+.lead{margin:12px auto 0;max-width:34em;color:var(--soft)}
+</style>
+<header>
+  <div class="bot">🤖</div>
+  <h1>ACTUALIZADOS</h1>
+  <div class="sub">Juegos del campamento · Mi identidad en Cristo</div>
+  <p class="lead">Elige la lección del día para abrir su juego.</p>
+</header>
+
+<style>
+.grid{max-width:1040px;margin:0 auto;padding:16px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.win{display:flex;flex-direction:column;text-align:left;border:0;padding:0;border-radius:20px;overflow:hidden;background:#fff;color:#0b1d4a;cursor:pointer;box-shadow:0 8px 0 #071b4f,0 0 30px rgba(51,214,255,.25);transition:translate .15s,box-shadow .15s}
+.win:hover{translate:0 -4px;box-shadow:0 12px 0 #071b4f,0 0 40px rgba(51,214,255,.45)}
+.win:active{translate:0 4px;box-shadow:0 3px 0 #071b4f}
+.tb{display:flex;align-items:center;gap:12px;background:var(--navy);color:#fff;padding:12px 14px}
+.num{font-size:52px;font-weight:700;line-height:.9;color:#fff;-webkit-text-stroke:3px var(--orange);paint-order:stroke fill;flex:none}
+.tt{flex:1}
+.tt b{display:block;font-size:24px;line-height:1.1}
+.tt span{font-size:15px;color:var(--soft)}
+.ctl{align-self:flex-start;font-size:18px;letter-spacing:6px;color:#fff;opacity:.85;flex:none}
+.bd{padding:14px 16px 16px;display:flex;align-items:center;gap:12px}
+.ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:32px;background:#eaf3ff;flex:none}
+.gm{flex:1}
+.gm small{display:block;font-size:13px;font-weight:600;color:#c45a00}
+.gm b{font-size:19px;line-height:1.15}
+.play{flex:none;background:var(--orange);color:#fff;font-weight:700;border-radius:999px;padding:8px 16px;box-shadow:0 3px 0 #a04c00}
+.win.soon{cursor:default;opacity:.7;box-shadow:0 8px 0 #071b4f}
+.win.soon:hover{translate:none}
+.win.soon .play{background:#c9d6ee;color:#3a4f7a;box-shadow:none}
+</style>
+<main class="grid" id="grid"></main>
+
+<style>
+#player{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--deep)}
+#player[hidden]{display:none}
+.top{display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--deep);border-bottom:2px solid #1c3a80}
+#back{min-height:44px;padding:6px 16px;border:2px solid var(--cyan);border-radius:999px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+#ptitle{font-weight:600;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#frame{flex:1;width:100%;border:0;background:var(--deep)}
+</style>
+<div id="player" hidden>
+  <div class="top"><button id="back">← Lecciones</button><span id="ptitle"></span></div>
+  <iframe id="frame" title="Juego"></iframe>
+</div>
+
+<script>
+{
+const L=[
+ {n:1,t:"Soy creado",c:"Jeremías 1:4-10",g:"Misión Jeremías: ¡Sin Miedo!",i:"🚀",src:"leccion1.html"},
+ {n:2,t:"Soy guardado",c:"Daniel 1:8-17",g:"Antivirus del corazón",i:"🛡️",src:"leccion2.html"},
+ {n:3,t:"Soy amado",c:"Lucas 15:11-24",g:"El camino de regreso a casa",i:"🏠",src:"leccion3.html"},
+ {n:4,t:"Soy libre",c:"Hechos 12:1-11",g:"Código de libertad",i:"🔓",src:"leccion4.html"},
+ {n:5,t:"Soy transformado",c:"Hechos 9:1-22",g:"¡Actualízate rápido!",i:"⚙️",src:"leccion5.html"}
+];
+const $=id=>document.getElementById(id);
+$("grid").innerHTML=L.map(l=>`<button class="win${l.src?"":" soon"}" data-n="${l.n}"${l.src?"":" aria-disabled=\"true\""}>
+ <div class="tb"><span class="num">${l.n}</span><span class="tt"><b>${l.t}</b><span>${l.c}</span></span><span class="ctl" aria-hidden="true">–▢✕</span></div>
+ <div class="bd"><span class="ic">${l.i}</span><span class="gm"><small>Juego</small><b>${l.g}</b></span><span class="play">${l.src?"▶ Jugar":"Pronto"}</span></div>
+</button>`).join("");
+function openL(n){
+  const l=L.find(x=>x.n===n);if(!l||!l.src)return;
+  $("ptitle").textContent=`Lección ${l.n} · ${l.t} · ${l.g}`;
+  if($("frame").getAttribute("src")!==l.src)$("frame").setAttribute("src",l.src);
+  $("player").hidden=false;document.body.style.overflow="hidden";
+  setTimeout(()=>$("frame").focus(),100);
+}
+function closeL(){
+  $("player").hidden=true;$("frame").removeAttribute("src");document.body.style.overflow="";
+}
+function route(){const m=/^#leccion-(\d)$/.exec(location.hash);m?openL(+m[1]):closeL()}
+$("grid").addEventListener("click",e=>{const b=e.target.closest(".win");if(!b||b.classList.contains("soon"))return;location.hash="leccion-"+b.dataset.n});
+$("back").addEventListener("click",()=>{location.hash="";closeL()});
+addEventListener("hashchange",route);route();
+}
+</script>
+</body>
+</html>

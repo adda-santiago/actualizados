@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>El camino de regreso a casa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--deep:#03102f;--panel:#0a2f86;--cyan:#33d6ff;--orange:#ff8a1f;--ink:#f2f8ff;--soft:#a9c6ff;--bad:#ff3d6e;--good:#27e0a0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 22px}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@keyframes shake{25%{translate:-10px 0}50%{translate:10px 0}75%{translate:-6px 0}}
+@keyframes pin{50%{scale:1.3}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;background:var(--deep)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:4px solid var(--orange)}
+.bar .t{font-weight:700;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--deep);border:2px solid var(--cyan);border-radius:999px;padding:3px 12px;font-weight:700;font-size:18px;white-space:nowrap}
+#mute{min-height:40px;padding:4px 12px;background:var(--deep);color:var(--ink);border:2px solid var(--soft);border-radius:999px}
+.play{flex:1;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(220px,44%) minmax(0,1fr);overflow:hidden}
+@media(min-width:760px){.play{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:minmax(0,1fr)}}
+</style>
+<div id="app">
+  <div class="bar">
+    <div class="t">🏠 El camino de regreso a casa</div>
+    <span class="pill" id="prog">0/6</span>
+    <span class="pill" id="score">0</span>
+    <button id="mute" aria-label="Sonido">🔊</button>
+  </div>
+  <div class="play">
+<style>
+.map{position:relative;overflow:hidden;background:linear-gradient(#7fd3ff 0%,#bfeaff 28%,#9be38a 30%,#6cc46a 100%)}
+.map svg{width:100%;height:100%;display:block}
+#road{fill:none;stroke:#e9c98f;stroke-width:26;stroke-linecap:round}
+#roadEdge{fill:none;stroke:#b98a4a;stroke-width:32;stroke-linecap:round}
+#roadDash{fill:none;stroke:#fff6;stroke-width:3;stroke-dasharray:6 10}
+.stop circle{fill:#fff;stroke:#0a2f86;stroke-width:4}
+.stop.done circle{fill:var(--good)}
+.stop circle{transform-box:fill-box;transform-origin:center}
+.stop.now circle{fill:var(--orange);animation:pin 1s infinite}
+.stop text{font-size:22px;text-anchor:middle;dominant-baseline:central}
+.deco{font-size:26px;text-anchor:middle;dominant-baseline:central}
+#hero{font-size:38px;text-anchor:middle;dominant-baseline:central;filter:drop-shadow(0 3px 2px #0006)}
+.lbl{font:700 13px Fredoka,sans-serif;fill:#0b1d4a;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:4px}
+</style>
+    <div class="map">
+      <svg id="svg" viewBox="0 0 360 520" preserveAspectRatio="xMidYMid meet" aria-label="Mapa del camino a casa">
+        <text class="deco" x="300" y="36" font-size="54">🏡</text>
+        <text class="lbl" x="300" y="80">Casa del Padre</text>
+        <text class="deco" x="200" y="34">🌳</text><text class="deco" x="40" y="160">🌲</text><text class="deco" x="320" y="280">🌳</text>
+        <text class="deco" x="30" y="400">🌵</text><text class="deco" x="330" y="470">🌾</text><text class="deco" x="190" y="300">🌼</text>
+        <text class="deco" x="120" y="505">🐖</text><text class="deco" x="20" y="470">🐖</text>
+        <text class="lbl" x="70" y="440">País lejano</text>
+        <path id="roadEdge" d="M60 490 C200 500 310 460 300 410 S90 380 80 320 S290 270 290 210 S80 170 80 120 S200 60 290 60"/>
+        <path id="road" d="M60 490 C200 500 310 460 300 410 S90 380 80 320 S290 270 290 210 S80 170 80 120 S200 60 290 60"/>
+        <path id="roadDash" d="M60 490 C200 500 310 460 300 410 S90 380 80 320 S290 270 290 210 S80 170 80 120 S200 60 290 60"/>
+        <g id="stops"></g>
+        <text id="hero" x="60" y="490">🚶</text>
+      </svg>
+    </div>
+<style>
+.panel{overflow-y:auto;padding:14px 14px 24px;background:radial-gradient(120% 80% at 50% 0%,#1550c8 0%,#061a4a 50%,var(--deep) 100%)}
+.ob{background:var(--panel);border:3px solid var(--cyan);border-radius:24px;padding:16px;box-shadow:0 0 30px rgba(51,214,255,.3)}
+.obh{display:flex;align-items:center;gap:12px}
+.obi{flex:none;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:38px;background:var(--deep);border:3px solid var(--orange)}
+.obh small{display:block;color:var(--cyan);font-weight:600;font-size:14px}
+.obh b{font-size:clamp(22px,5vw,28px);line-height:1.1;color:var(--orange)}
+.think{margin:12px 0 4px;background:#fff;color:#0b1d4a;border-radius:20px;padding:12px 14px;font-size:clamp(17px,4.2vw,20px);font-weight:600;line-height:1.3}
+.think i{font-style:normal;color:#7a4a00;font-size:14px;display:block}
+.q{margin:12px 2px 8px;font-weight:700;color:var(--cyan)}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;background:var(--deep);color:var(--ink);border:3px solid #2d5ac2;font-size:clamp(16px,4vw,19px);font-weight:600;line-height:1.25;padding:12px 14px}
+.opts button:hover{border-color:var(--cyan)}
+.opts button.ok{background:#0b4a3a;border-color:var(--good)}
+.opts button.no{background:#4a0b25;border-color:var(--bad);animation:shake .4s}
+#fb{min-height:28px;margin-top:10px;font-weight:700;text-align:center}
+</style>
+    <div class="panel">
+      <section class="ob" id="ob">
+        <div class="obh"><div class="obi" id="obi">🐖</div><div><small id="obn">Parada 1</small><b id="obt">…</b></div></div>
+        <div class="think"><i>El hijo piensa:</i><span id="say"></span></div>
+        <div class="q">¿Qué verdad de Dios lo ayuda a seguir caminando?</div>
+        <div class="opts" id="opts"></div>
+        <div id="fb"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(3,16,47,.9);z-index:10;overflow-y:auto}
+.scr[hidden]{display:none}
+.card{position:relative;width:min(580px,100%);margin:auto 0;background:var(--panel);border:4px solid var(--cyan);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 0 40px rgba(51,214,255,.4);overflow:hidden}
+.card h1{margin:0;font-size:clamp(30px,7.5vw,46px);line-height:1.05;color:var(--orange);text-shadow:0 3px 0 #7a3300}
+.day{display:inline-block;margin:10px 0 6px;background:var(--deep);color:var(--cyan);border-radius:999px;padding:4px 14px;font-weight:600}
+.card p{margin:10px 0}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.go{background:var(--orange);color:#fff;font-weight:700;font-size:20px;box-shadow:0 5px 0 #a04c00;line-height:1.1;flex:1 1 120px}
+.go small{font-size:14px;font-weight:600;opacity:.9}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #a04c00}
+.alt{background:var(--deep);color:var(--ink);border:2px solid var(--cyan);font-weight:600;font-size:18px;flex:1 1 120px}
+#name{width:100%;font:inherit;font-size:20px;font-weight:600;text-align:center;padding:12px;border-radius:16px;border:3px solid var(--cyan);background:var(--deep);color:var(--ink);margin:6px 0 4px}
+#name:focus{outline:3px solid var(--orange);outline-offset:2px}
+#name.bad{animation:shake .4s;border-color:var(--bad)}
+#nameMsg{min-height:20px;font-size:14px;color:#ffb3c6}
+.verse{background:var(--deep);border-radius:20px;padding:14px;margin:14px 0;font-size:18px}
+.verse small{display:block;color:var(--cyan);margin-top:6px;font-size:15px}
+#big{font-size:52px;font-weight:700;color:var(--orange);line-height:1}
+#stars{font-size:34px;letter-spacing:4px}
+#place{font-size:21px;font-weight:700;color:var(--cyan);margin-top:6px}
+.scene{background:linear-gradient(#ffd27a,#ffb067 60%,#7ccf6b 61%,#56b257);border-radius:22px;padding:16px 10px 12px;margin:12px 0;color:#3a1d00}
+.hug{font-size:clamp(54px,15vw,80px);line-height:1}
+.hug span{display:inline-block;margin:0 -6px;animation:run 1.2s ease-out both}
+.hug span:last-child{animation-name:run2}
+@keyframes run{from{translate:-60px 0}}
+@keyframes run2{from{translate:60px 0}}
+.gifts{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.gifts div{background:#fff9;border-radius:14px;padding:4px 10px;font-weight:600;font-size:15px}
+.welcome{font-size:clamp(22px,5.5vw,28px);font-weight:700;margin-top:8px}
+.home{font-size:20px;font-weight:700;color:#fff;background:var(--orange);border-radius:16px;padding:8px 12px;margin:12px 0}
+.card>*:not(.conf){position:relative;z-index:1}
+.conf{position:absolute;z-index:0;top:-20px;font-size:18px;opacity:.55;animation:fall linear infinite;pointer-events:none}
+@keyframes fall{to{translate:0 110vh;rotate:360deg}}
+.rank{background:var(--deep);border-radius:20px;padding:12px;margin:14px 0 4px;text-align:left}
+.rank h2{margin:0 0 8px;font-size:20px;color:var(--cyan);text-align:center}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{min-height:36px;padding:4px 14px;border-radius:999px;background:transparent;color:var(--soft);border:2px solid #24407a;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:var(--deep);border-color:var(--cyan);font-weight:700}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;font-size:16px}
+.rank li:nth-child(odd){background:rgba(51,214,255,.07)}
+.rank li.me{background:var(--orange);color:#fff;font-weight:700}
+.rank .p{font-weight:700;text-align:center}
+.rank .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .s{font-weight:700}
+.rank .empty{text-align:center;color:var(--soft);padding:8px}
+.clr{display:block;margin:8px auto 0;min-height:36px;padding:4px 14px;font-size:14px;background:transparent;color:var(--soft);border:1px solid #24407a;border-radius:999px}
+.clr.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+</style>
+<div class="scr" id="start">
+  <div class="card">
+    <h1>El camino de regreso a casa</h1>
+    <span class="day">Día 3 · Soy amado · Lucas 15:11-24</span>
+    <p>El hijo menor se fue lejos y lo perdió todo. Ahora quiere volver… pero en el camino hay obstáculos.</p>
+    <p>En cada parada, elige la <b>verdad de Dios</b> que lo ayuda a seguir hasta la casa del Padre.</p>
+    <label for="name" style="font-weight:600">¿Cómo te llamas?</label>
+    <input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre">
+    <div id="nameMsg"></div>
+    <div class="lv">
+      <button class="go" data-lv="0">Fácil<br><small>5 a 7 años</small></button>
+      <button class="go" data-lv="1">Normal<br><small>8 a 10 años</small></button>
+      <button class="go" data-lv="2">Difícil<br><small>11 a 12 años</small></button>
+    </div>
+    <div class="rank" id="rankStart"></div>
+  </div>
+</div>
+<div class="scr" id="end" hidden>
+  <div class="card" id="endCard">
+    <h1>¡Llegó a casa!</h1>
+    <div class="scene">
+      <div class="hug"><span>👴</span><span>🧑</span></div>
+      <div class="welcome">«¡Mi hijo ha vuelto! ¡Hagamos fiesta!»</div>
+      <div class="gifts"><div>🧥 La mejor ropa</div><div>💍 Un anillo</div><div>👡 Sandalias</div><div>🎉 ¡Una gran fiesta!</div></div>
+    </div>
+    <div class="home">💖 En Dios siempre hay lugar para volver.</div>
+    <div class="verse">"¡Miren! Dios el Padre nos ama tanto que la gente nos llama hijos de Dios, y la verdad es que lo somos."<small>1 Juan 3:1 (TLA)</small></div>
+    <div id="stars"></div>
+    <div id="big">0</div>
+    <div id="place"></div>
+    <div class="lv">
+      <button class="go" id="next">Siguiente jugador</button>
+      <button class="alt" id="again">Jugar otra vez</button>
+    </div>
+    <div class="rank" id="rankEnd"></div>
+  </div>
+</div>
+
+<script>
+window.addEventListener("error",e=>{const d=document.createElement("div");d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#ff3d6e;color:#fff;padding:8px 12px;border-radius:12px;font:14px sans-serif";d.textContent="Error: "+(e.message||"desconocido");document.body.appendChild(d)});
+</script>
+<script>
+{
+const RAF=cb=>setTimeout(()=>cb(performance.now()),16),CAF=clearTimeout;
+// i: ícono, t: obstáculo, s: lo que piensa el hijo, ok: verdad bíblica, no: mentiras (la 3.ª solo aparece en Difícil)
+const STOPS=[
+ {i:"🐖",t:"Soledad",s:"Estoy aquí cuidando cerdos, con hambre… nadie se acuerda de mí.",ok:"Mi Padre me ama y en su casa hay lugar para mí.",no:["Me quedaré aquí, ya no tengo salida.","Tengo que arreglármelas solo, sin nadie.","Nadie me quiere, ni siquiera Dios."]},
+ {i:"💔",t:"Mis errores",s:"Gasté todo y me equivoqué muchísimo.",ok:"Si reconozco mi error, Dios me perdona.",no:["Mis errores son demasiado grandes para ser perdonados.","Mejor escondo lo que hice.","Si nadie se entera, no pasa nada."]},
+ {i:"😳",t:"Vergüenza",s:"Me da mucha vergüenza que me vean así, sucio y sin nada.",ok:"Dios mira mi corazón arrepentido, no mi ropa sucia.",no:["Volveré cuando me vea mejor.","Mejor que nadie me vea nunca más.","Primero tengo que ser perfecto."]},
+ {i:"😨",t:"Miedo al rechazo",s:"¿Y si mi papá no me quiere recibir?",ok:"El amor del Padre no cambia: sigo siendo su hijo.",no:["Seguro me va a cerrar la puerta.","Solo me querrá si me porto perfecto.","Ya no soy su hijo, perdí ese derecho."]},
+ {i:"🗣️",t:"¿Qué dirán?",s:"Todos van a hablar de mí y se van a reír.",ok:"Lo que importa es lo que Dios dice de mí: soy su hijo amado.",no:["Mi valor depende de lo que digan los demás.","Mejor me devuelvo para que no hablen.","Si se ríen, es porque no valgo nada."]},
+ {i:"⌛",t:"«Ya es muy tarde»",s:"Pasó tanto tiempo… ya es muy tarde para volver.",ok:"Nunca es tarde para volver a Dios: Él me está esperando.",no:["Dios ya se olvidó de mí.","Volveré otro día, ahora no.","Solo los buenos pueden volver."]}
+];
+const NOPT=[2,3,4],PEN=[15,25,35];
+const $=id=>document.getElementById(id);
+let g=null,ac=null,muted=false,lock=false,pts=[],road,len;
+
+function beep(f,d=.12,type="square",v=.08){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Mapa ---------- */
+// paradas a lo largo del camino (0 = país lejano, 1 = casa)
+const FR=[.1,.24,.39,.54,.69,.84];
+function setupMap(){
+  road=$("road");len=road.getTotalLength();
+  pts=FR.map(f=>road.getPointAtLength(f*len));
+  $("stops").innerHTML=pts.map((p,i)=>`<g class="stop" id="st${i}"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="17"/><text x="${p.x.toFixed(1)}" y="${(p.y+1).toFixed(1)}">${STOPS[i].i}</text></g>`).join("");
+}
+function heroAt(f){
+  try{f=Math.max(0,Math.min(1,+f||0));const p=road.getPointAtLength(f*len),h=$("hero");
+    if(p&&isFinite(p.x)){h.setAttribute("x",p.x.toFixed(1));h.setAttribute("y",(p.y-14).toFixed(1))}}catch(e){}
+}
+// el personaje camina con un temporizador; "done" se llama siempre, aunque la animación falle
+function walk(from,to,ms,done){
+  const t0=Date.now();let fin=false;
+  const finish=()=>{if(fin)return;fin=true;clearInterval(iv);heroAt(to);done&&done()};
+  const iv=setInterval(()=>{const k=Math.max(0,Math.min(1,(Date.now()-t0)/ms)),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;heroAt(from+(to-from)*e);if(k>=1)finish()},30);
+  setTimeout(finish,ms+150);
+}
+function marks(){STOPS.forEach((s,i)=>{const el=$("st"+i);el.classList.toggle("done",g&&i<g.i);el.classList.toggle("now",g&&i===g.i)})}
+
+/* ---------- Paradas ---------- */
+function hud(){$("score").textContent=g.score;$("prog").textContent=g.i+"/6"}
+function show(){
+  const s=STOPS[g.i];lock=false;
+  $("obi").textContent=s.i;$("obn").textContent=`Parada ${g.i+1} de 6`;$("obt").textContent=s.t;$("say").textContent="«"+s.s+"»";
+  const opts=shuffle([{t:s.ok,ok:true},...s.no.slice(0,NOPT[g.dif]-1).map(t=>({t,ok:false}))]);
+  $("opts").innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.addEventListener("click",()=>pick(b,o.ok));$("opts").appendChild(b)});
+  $("fb").textContent="";marks();hud();
+}
+function pick(b,ok){
+  if(lock)return;
+  if(ok){
+    lock=true;b.classList.add("ok");$("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
+    const p=g.miss?50:100;g.score+=p;g.miss=0;
+    $("fb").style.color="var(--good)";$("fb").textContent=`¡Esa es la verdad! +${p} · ¡Sigue caminando!`;
+    beep(660,.1,"triangle");setTimeout(()=>beep(990,.15,"triangle"),100);
+    const from=FR[g.i];g.i++;hud();marks();
+    const to=g.i<6?FR[g.i]:1;
+    setTimeout(()=>{if(g.i<6)show();walk(from,to,1300,()=>{if(g.i>=6)end()})},500);
+  }else{
+    g.err++;g.miss=1;g.score=Math.max(0,g.score-PEN[g.dif]);
+    b.classList.add("no");b.disabled=true;
+    $("fb").style.color="#ffb3c6";$("fb").textContent="Esa es una mentira que lo hace detenerse. ¡Busca la verdad!";
+    beep(160,.25,"sawtooth");hud();
+  }
+}
+
+/* ---------- Ranking (guardado en este navegador) ---------- */
+const RK="camino-ranking",DN=["Fácil","Normal","Difícil"];
+let rank=[],view=0,player="";
+function saveRank(){try{localStorage.setItem(RK,JSON.stringify(rank))}catch(e){}}
+function loadRank(){try{const r=JSON.parse(localStorage.getItem(RK));if(Array.isArray(r))rank=r.filter(x=>x&&typeof x.n==="string")}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const top=d=>rank.filter(r=>r.d===d).sort((a,b)=>b.s-a.s||a.t-b.t);
+const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
+function drawRank(box,d,hl){
+  const list=top(d),myI=hl?list.findIndex(r=>r.id===hl):-1;
+  let rows=list.slice(0,10).map((r,i)=>`<li class="${r.id===hl?"me":""}"><span class="p">${medal(i)}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`).join("");
+  if(myI>=10){const r=list[myI];rows+=`<li class="me"><span class="p">${myI+1}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`}
+  box.innerHTML=`<h2>🏆 Ranking</h2><div class="tabs">${DN.map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===d}">${n}</button>`).join("")}</div>`+
+    (rows?`<ol>${rows}</ol>`:`<div class="empty">Aún no hay puntajes. ¡Sé el primero!</div>`)+
+    (box.id==="rankStart"&&rank.length?`<button type="button" class="clr" id="clr">Borrar ranking</button>`:"");
+  box.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.tab;drawRank(box,view,hl)}));
+  const c=box.querySelector("#clr");
+  if(c)c.addEventListener("click",()=>{
+    if(!c.classList.contains("sure")){c.classList.add("sure");c.textContent="¿Seguro? Toca otra vez para borrar todo";setTimeout(()=>{if(c.isConnected){c.classList.remove("sure");c.textContent="Borrar ranking"}},4000);return}
+    rank=[];saveRank();drawRank(box,view)});
+}
+
+function begin(dif){
+  g={dif,i:0,score:0,err:0,miss:0};
+  $("start").hidden=true;$("end").hidden=true;
+  heroAt(0);show();
+  walk(0,FR[0],900);hud();beep(523,.1);beep(784,.15);
+}
+function confetti(){
+  const card=$("endCard");card.querySelectorAll(".conf").forEach(c=>c.remove());
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let i=0;i<12;i++){const c=document.createElement("span");c.className="conf";c.textContent=["🎉","🎊","💖","⭐","🎈"][i%5];
+    c.style.left=Math.random()*95+"%";c.style.animationDuration=(3+Math.random()*3)+"s";c.style.animationDelay=(-Math.random()*4)+"s";card.appendChild(c)}
+}
+function end(){
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  rank.push({id,n:player,s:g.score,d:g.dif,t:Date.now()});
+  rank=[0,1,2].flatMap(d=>top(d).slice(0,50));saveRank();
+  const pos=top(g.dif).findIndex(r=>r.id===id)+1;
+  const stars=g.err===0?3:g.err<=2?2:1;
+  $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("big").textContent=g.score;
+  $("place").textContent=pos===1?`¡${player}, eres el número 1! 🥇`:`${player}, quedaste en el lugar #${pos}`;
+  view=g.dif;drawRank($("rankEnd"),g.dif,id);
+  $("end").hidden=false;$("end").scrollTop=0;confetti();$("next").focus();
+  [523,659,784,1046,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle"),i*130));
+}
+function showStart(clear){
+  $("end").hidden=true;$("start").hidden=false;
+  if(clear)$("name").value="";
+  $("nameMsg").textContent="";drawRank($("rankStart"),view);heroAt(0);g=null;marks();
+  setTimeout(()=>$("name").focus(),50);
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.addEventListener("click",()=>{
+  const n=$("name").value.trim().replace(/\s+/g," ");
+  if(!n){const i=$("name");i.classList.remove("bad");void i.offsetWidth;i.classList.add("bad");$("nameMsg").textContent="Primero escribe tu nombre 🙂";i.focus();return}
+  player=n;begin(+b.dataset.lv);
+}));
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector("[data-lv='"+view+"']").click()});
+$("name").addEventListener("input",()=>{$("nameMsg").textContent="";$("name").classList.remove("bad")});
+$("again").addEventListener("click",()=>begin(g?g.dif:0));
+$("next").addEventListener("click",()=>showStart(true));
+$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"});
+function start(d){
+  setupMap();heroAt(0);marks();loadRank();
+  if(d&&typeof d.name==="string")$("name").value=d.name;
+  drawRank($("rankStart"),view);
+}
+const NK="actualizados-nombre";
+$("name").addEventListener("change",()=>{try{localStorage.setItem(NK,$("name").value)}catch(e){}});
+let savedName="";try{savedName=localStorage.getItem(NK)||""}catch(e){}
+start({name:savedName});
+}
+</script>
+</body>
+</html>

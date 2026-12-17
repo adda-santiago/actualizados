@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Misión Jeremías: ¡Sin Miedo!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061a4a;--deep:#03102f;--panel:#0a2f86;--cyan:#33d6ff;--orange:#ff8a1f;--ink:#f2f8ff;--soft:#a9c6ff;--bad:#ff3d6e;--good:#27e0a0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.4 Fredoka,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:18px;min-height:48px;padding:10px 22px}
+button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+@keyframes shake{25%{translate:-10px 0}50%{translate:10px 0}75%{translate:-6px 0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:900px;margin:0 auto;background:radial-gradient(120% 80% at 50% 0%,#1550c8 0%,var(--bg) 45%,var(--deep) 100%)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:4px solid var(--orange)}
+.bar .t{font-weight:700;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{background:var(--deep);border:2px solid var(--cyan);border-radius:999px;padding:3px 12px;font-weight:700;font-size:18px;white-space:nowrap}
+#mute{min-height:40px;padding:4px 12px;background:var(--deep);color:var(--ink);border:2px solid var(--soft);border-radius:999px}
+main{flex:1;overflow-y:auto;padding:14px 14px 24px;display:flex;flex-direction:column;gap:14px;background-image:linear-gradient(rgba(51,214,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(51,214,255,.07) 1px,transparent 1px);background-size:40px 40px}
+</style>
+<div id="app">
+  <div class="bar">
+    <div class="t">🚀 Misión Jeremías</div>
+    <span class="pill" id="prog">1/8</span>
+    <span class="pill" id="score">0</span>
+    <button id="mute" aria-label="Sonido">🔊</button>
+  </div>
+  <main>
+<style>
+.code{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.code span{width:40px;height:48px;display:grid;place-items:center;border-radius:12px;background:var(--deep);border:2px dashed #2d4f9a;font-weight:700;font-size:26px;color:#2d4f9a}
+.code span.on{border:2px solid var(--orange);background:var(--orange);color:#fff;box-shadow:0 0 16px rgba(255,138,31,.6);animation:pin .4s}
+@keyframes pin{50%{scale:1.3}}
+.codeLbl{text-align:center;font-size:14px;color:var(--soft);margin:-6px 0 0}
+</style>
+    <div class="code" id="code"></div>
+    <p class="codeLbl">Código de Confianza</p>
+<style>
+.mission{background:var(--panel);border:3px solid var(--cyan);border-radius:26px;padding:16px;box-shadow:0 0 30px rgba(51,214,255,.3)}
+.who{display:flex;gap:12px;align-items:flex-start}
+.ava{flex:none;width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:44px;background:var(--deep);border:3px solid var(--orange)}
+.bubble{position:relative;background:#fff;color:#0b1d4a;border-radius:20px;padding:12px 14px;font-size:clamp(17px,4.2vw,21px);font-weight:600;line-height:1.3}
+.bubble b{display:block;font-size:14px;color:#c45a00;margin-bottom:2px}
+.doubt{margin:14px 0 6px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--soft)}
+.track{flex:1;height:18px;border-radius:999px;background:var(--deep);overflow:hidden;border:2px solid #24407a}
+#barFill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,var(--bad),var(--orange),var(--good))}
+.q{margin:10px 2px 8px;font-weight:700;color:var(--cyan)}
+.opts{display:grid;gap:10px}
+.opts button{text-align:left;background:var(--deep);color:var(--ink);border:3px solid #2d5ac2;font-size:clamp(16px,4vw,19px);font-weight:600;line-height:1.25;padding:12px 14px}
+.opts button:hover{border-color:var(--cyan)}
+.opts button.ok{background:#0b4a3a;border-color:var(--good)}
+.opts button.no{background:#4a0b25;border-color:var(--bad);animation:shake .4s}
+.opts button:disabled{cursor:default}
+#fb{min-height:28px;margin-top:10px;font-weight:700;text-align:center}
+</style>
+    <section class="mission" id="mission">
+      <div class="who"><div class="ava" id="ava">🧒</div><div class="bubble" id="say"><b>…</b></div></div>
+      <div class="doubt">😟 Duda<div class="track"><div id="barFill"></div></div></div>
+      <div class="q">¿Qué le dirías con confianza en Dios?</div>
+      <div class="opts" id="opts"></div>
+      <div id="fb"></div>
+    </section>
+<style>
+.story{background:var(--deep);border:2px solid #24407a;border-radius:22px;padding:14px}
+.story h2{margin:0 0 8px;font-size:19px;color:var(--orange)}
+.story ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.story li{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.04);color:#4d6aa8;font-size:16px}
+.story li.on{color:var(--ink);background:rgba(39,224,160,.12);animation:pin .4s}
+.story li i{font-style:normal;flex:none}
+</style>
+    <section class="story">
+      <h2>📜 Historia desbloqueada · Jeremías 1</h2>
+      <ol id="story"></ol>
+    </section>
+  </main>
+</div>
+
+<style>
+.scr{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:16px;background:rgba(3,16,47,.9);z-index:10;overflow-y:auto}
+.scr[hidden]{display:none}
+.card{width:min(580px,100%);margin:auto 0;background:var(--panel);border:4px solid var(--cyan);border-radius:28px;padding:22px 20px;text-align:center;box-shadow:0 0 40px rgba(51,214,255,.4)}
+.card h1{margin:0;font-size:clamp(30px,7.5vw,46px);line-height:1.05;color:var(--orange);text-shadow:0 3px 0 #7a3300}
+.day{display:inline-block;margin:10px 0 6px;background:var(--deep);color:var(--cyan);border-radius:999px;padding:4px 14px;font-weight:600}
+.card p{margin:10px 0}
+.lv{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.go{background:var(--orange);color:#fff;font-weight:700;font-size:20px;box-shadow:0 5px 0 #a04c00;line-height:1.1;flex:1 1 120px}
+.go small{font-size:14px;font-weight:600;opacity:.9}
+.go:active{translate:0 3px;box-shadow:0 2px 0 #a04c00}
+.alt{background:var(--deep);color:var(--ink);border:2px solid var(--cyan);font-weight:600;font-size:18px;flex:1 1 120px}
+#name{width:100%;font:inherit;font-size:20px;font-weight:600;text-align:center;padding:12px;border-radius:16px;border:3px solid var(--cyan);background:var(--deep);color:var(--ink);margin:6px 0 4px}
+#name:focus{outline:3px solid var(--orange);outline-offset:2px}
+#name.bad{animation:shake .4s;border-color:var(--bad)}
+#nameMsg{min-height:20px;font-size:14px;color:#ffb3c6}
+.verse{background:var(--deep);border-radius:20px;padding:14px;margin:14px 0;font-size:18px}
+.verse small{display:block;color:var(--cyan);margin-top:6px;font-size:15px}
+#big{font-size:56px;font-weight:700;color:var(--orange);line-height:1}
+#stars{font-size:36px;letter-spacing:4px}
+#place{font-size:22px;font-weight:700;color:var(--cyan);margin-top:6px}
+.word{font-size:clamp(30px,9vw,44px);font-weight:700;letter-spacing:6px;color:#fff;background:var(--orange);border-radius:16px;padding:4px 10px;display:inline-block;margin:8px 0}
+.rank{background:var(--deep);border-radius:20px;padding:12px;margin:14px 0 4px;text-align:left}
+.rank h2{margin:0 0 8px;font-size:20px;color:var(--cyan);text-align:center}
+.tabs{display:flex;gap:6px;justify-content:center;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{min-height:36px;padding:4px 14px;border-radius:999px;background:transparent;color:var(--soft);border:2px solid #24407a;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--cyan);color:var(--deep);border-color:var(--cyan);font-weight:700}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px;border-radius:12px;font-size:16px}
+.rank li:nth-child(odd){background:rgba(51,214,255,.07)}
+.rank li.me{background:var(--orange);color:#fff;font-weight:700}
+.rank .p{font-weight:700;text-align:center}
+.rank .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .s{font-weight:700}
+.rank .empty{text-align:center;color:var(--soft);padding:8px}
+.clr{display:block;margin:8px auto 0;min-height:36px;padding:4px 14px;font-size:14px;background:transparent;color:var(--soft);border:1px solid #24407a;border-radius:999px}
+.clr.sure{background:var(--bad);color:#fff;border-color:var(--bad)}
+</style>
+<div class="scr" id="start">
+  <div class="card">
+    <h1>Misión Jeremías: ¡Sin Miedo!</h1>
+    <span class="day">Día 1 · Soy creado · Jeremías 1:4-10</span>
+    <p>Dios eligió a Jeremías cuando era joven, ¡y él tenía miedo! Ayuda a tus amigos a confiar en Dios: elige la mejor respuesta antes de que se acabe la barra de duda.</p>
+    <p>Cada acierto te da una letra del <b>Código de Confianza</b> y desbloquea una parte de la historia.</p>
+    <label for="name" style="font-weight:600">¿Cómo te llamas?</label>
+    <input id="name" type="text" maxlength="16" autocomplete="off" placeholder="Escribe tu nombre">
+    <div id="nameMsg"></div>
+    <div class="lv">
+      <button class="go" data-lv="0">Fácil<br><small>5 a 7 años</small></button>
+      <button class="go" data-lv="1">Normal<br><small>8 a 10 años</small></button>
+      <button class="go" data-lv="2">Difícil<br><small>11 a 12 años</small></button>
+    </div>
+    <div class="rank" id="rankStart"></div>
+  </div>
+</div>
+<div class="scr" id="end" hidden>
+  <div class="card">
+    <h1>¡Misión cumplida!</h1>
+    <div class="word" id="word">CONFIADO</div>
+    <div id="stars"></div>
+    <div id="big">0</div>
+    <div id="place"></div>
+    <p id="detail"></p>
+    <div class="lv">
+      <button class="go" id="next">Siguiente jugador</button>
+      <button class="alt" id="again">Jugar otra vez</button>
+    </div>
+    <div class="verse">"Nosotros somos creación de Dios. Por nuestra unión con Jesucristo, nos creó para que vivamos haciendo el bien, lo cual Dios ya había planeado desde antes."<small>Efesios 2:10 (TLA)</small></div>
+    <div class="rank" id="rankEnd"></div>
+  </div>
+</div>
+
+<script>
+{
+const RAF=cb=>setTimeout(()=>cb(performance.now()),16),CAF=clearTimeout;
+const CODE="CONFIADO";
+const STORY=[
+ "Antes de que Jeremías naciera, Dios ya lo conocía.",
+ "Dios lo eligió para una misión especial: hablar de parte de Él.",
+ "Jeremías tuvo miedo y dijo: «¡Soy muy joven y no sé hablar!»",
+ "Dios le respondió: «No digas que eres muy joven».",
+ "«Irás a donde yo te envíe y dirás lo que yo te mande».",
+ "«No tengas miedo, porque yo estoy contigo para cuidarte».",
+ "Dios tocó su boca y puso sus palabras en ella.",
+ "¡Jeremías confió en Dios y cumplió su misión!"
+];
+// a: avatar, n: nombre, s: situación, ok: respuesta de confianza, no: respuestas de miedo o duda
+const SIT=[
+ {a:"👦",n:"Tobi",s:"Me pidieron leer la Biblia frente a todos el domingo… ¡pero tengo solo 8 años!",ok:"Dios puede usarte aunque seas niño. ¡Léela con confianza!",no:["Mejor que lo haga alguien grande.","Di que te duele la guata y no vayas."]},
+ {a:"👧",n:"Lía",s:"Quiero invitar a mi amiga a la iglesia, pero no sé qué decirle.",ok:"Ora y pídele a Dios las palabras. ¡Él te va a ayudar!",no:["Mejor no le digas nada.","Espera a ser más grande para invitarla."]},
+ {a:"🧒",n:"Mateo",s:"En el colegio se ríen de mí porque oro antes de comer.",ok:"Sigue orando: Dios está contigo y no tienes que tener miedo.",no:["Deja de orar para que no se rían.","Ríete tú de ellos también."]},
+ {a:"👦",n:"Benja",s:"Siento que no soy bueno para nada…",ok:"Dios te creó con un propósito y te dio dones especiales.",no:["Tienes razón, mejor ni lo intentes.","Copia a los demás para ser alguien."]},
+ {a:"👧",n:"Sofi",s:"Me invitaron a cantar en el campamento, pero me da vergüenza mi voz.",ok:"Canta para Dios: Él mira tu corazón, no solo tu voz.",no:["No cantes nunca más.","Canta para que todos te aplaudan a ti."]},
+ {a:"🧒",n:"Tomás",s:"Mi compañero está triste y no sé cómo ayudarlo.",ok:"Acércate, escúchalo y dile que Dios lo ama.",no:["No es tu problema, déjalo solo.","Espera a que otro lo ayude."]},
+ {a:"👧",n:"Emilia",s:"Me equivoqué diciendo mi versículo y ya no quiero intentarlo otra vez.",ok:"¡Inténtalo de nuevo! Dios te da valor para seguir.",no:["No lo intentes nunca más.","Échale la culpa a otro."]},
+ {a:"🤖",n:"Pixel",s:"Dios me pidió hacer algo difícil… ¡y siento que no voy a poder!",ok:"Dios dice: «No tengas miedo, yo estoy contigo». ¡Confía en Él!",no:["Si es difícil, mejor no lo hagas.","Hazlo solo con tus fuerzas, sin orar."]}
+];
+// segundos de duda por nivel y puntos perdidos por error
+const DIF=[{sec:22,pen:20},{sec:15,pen:30},{sec:9,pen:40}];
+const $=id=>document.getElementById(id);
+let g=null,ac=null,muted=false,raf=0,lock=false;
+
+function beep(f,d=.12,type="square",v=.08){
+  if(muted)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;
+    gn.gain.setValueAtTime(v,ac.currentTime);gn.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(gn).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function drawCode(){$("code").innerHTML=[...CODE].map((c,i)=>`<span class="${i<g.i?"on":""}">${i<g.i?c:"?"}</span>`).join("")}
+function drawStory(){$("story").innerHTML=STORY.map((s,i)=>i<g.i?`<li class="on"><i>🔓</i>${s}</li>`:`<li><i>🔒</i>Frase bloqueada</li>`).join("")}
+function hud(){$("score").textContent=g.score;$("prog").textContent=Math.min(g.i+1,8)+"/8"}
+
+function show(){
+  const s=g.order[g.i];
+  $("ava").textContent=s.a;
+  $("say").innerHTML="<b></b>";$("say").firstChild.textContent=s.n;$("say").append(s.s);
+  const opts=shuffle([{t:s.ok,ok:true},...s.no.map(t=>({t,ok:false}))]);
+  $("opts").innerHTML="";
+  opts.forEach(o=>{const b=document.createElement("button");b.textContent=o.t;b.addEventListener("click",()=>pick(b,o.ok));$("opts").appendChild(b)});
+  $("fb").textContent="";lock=false;
+  g.start=performance.now();g.dur=DIF[g.dif].sec*1000;
+  CAF(raf);raf=RAF(tick);
+  hud();
+}
+function tick(t){
+  if(lock||!g)return;
+  const left=Math.max(0,1-(t-g.start)/g.dur);
+  $("barFill").style.width=(left*100)+"%";
+  if(left<=0)return timeout();
+  raf=RAF(tick);
+}
+function pick(b,ok){
+  if(lock)return;
+  if(ok){
+    lock=true;CAF(raf);
+    const left=Math.max(0,1-(performance.now()-g.start)/g.dur);
+    const pts=100+Math.round(left*100);
+    g.score+=pts;b.classList.add("ok");
+    $("opts").querySelectorAll("button").forEach(x=>x.disabled=true);
+    $("fb").style.color="var(--good)";$("fb").textContent=`¡Confianza! +${pts} · Letra «${CODE[g.i]}» desbloqueada`;
+    beep(660,.1,"triangle");setTimeout(()=>beep(990,.15,"triangle"),100);
+    g.i++;drawCode();drawStory();hud();
+    setTimeout(()=>g.i>=8?end():show(),1700);
+  }else{
+    g.score=Math.max(0,g.score-DIF[g.dif].pen);g.err++;
+    b.classList.add("no");b.disabled=true;
+    $("fb").style.color="#ffb3c6";$("fb").textContent="Esa respuesta viene del miedo. ¡Prueba otra!";
+    beep(160,.25,"sawtooth");hud();
+  }
+}
+function timeout(){
+  lock=true;g.err++;g.score=Math.max(0,g.score-DIF[g.dif].pen);
+  $("fb").style.color="var(--orange)";$("fb").textContent="¡La duda ganó esta vez! Inténtalo de nuevo…";
+  beep(120,.35,"sawtooth");hud();
+  $("mission").style.animation="shake .4s";setTimeout(()=>{$("mission").style.animation="";show()},1600);
+}
+
+/* ---------- Ranking (guardado en este navegador) ---------- */
+const RK="mj-ranking",DN=["Fácil","Normal","Difícil"];
+let rank=[],view=0,player="";
+function saveRank(){try{localStorage.setItem(RK,JSON.stringify(rank))}catch(e){}}
+function loadRank(){try{const r=JSON.parse(localStorage.getItem(RK));if(Array.isArray(r))rank=r.filter(x=>x&&typeof x.n==="string")}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const top=d=>rank.filter(r=>r.d===d).sort((a,b)=>b.s-a.s||a.t-b.t);
+const medal=i=>["🥇","🥈","🥉"][i]||(i+1);
+function drawRank(box,d,hl){
+  const list=top(d),myI=hl?list.findIndex(r=>r.id===hl):-1;
+  let rows=list.slice(0,10).map((r,i)=>`<li class="${r.id===hl?"me":""}"><span class="p">${medal(i)}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`).join("");
+  if(myI>=10){const r=list[myI];rows+=`<li class="me"><span class="p">${myI+1}</span><span class="n">${esc(r.n)}</span><span class="s">${r.s|0}</span></li>`}
+  box.innerHTML=`<h2>🏆 Ranking</h2><div class="tabs">${DN.map((n,i)=>`<button type="button" data-tab="${i}" aria-pressed="${i===d}">${n}</button>`).join("")}</div>`+
+    (rows?`<ol>${rows}</ol>`:`<div class="empty">Aún no hay puntajes. ¡Sé el primero!</div>`)+
+    (box.id==="rankStart"&&rank.length?`<button type="button" class="clr" id="clr">Borrar ranking</button>`:"");
+  box.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{view=+b.dataset.tab;drawRank(box,view,hl)}));
+  const c=box.querySelector("#clr");
+  if(c)c.addEventListener("click",()=>{
+    if(!c.classList.contains("sure")){c.classList.add("sure");c.textContent="¿Seguro? Toca otra vez para borrar todo";setTimeout(()=>{if(c.isConnected){c.classList.remove("sure");c.textContent="Borrar ranking"}},4000);return}
+    rank=[];saveRank();drawRank(box,view)});
+}
+
+function begin(dif){
+  g={dif,i:0,score:0,err:0,order:shuffle(SIT)};
+  $("start").hidden=true;$("end").hidden=true;
+  drawCode();drawStory();show();beep(523,.1);beep(784,.15);
+}
+function end(){
+  const id=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+  rank.push({id,n:player,s:g.score,d:g.dif,t:Date.now()});
+  rank=[0,1,2].flatMap(d=>top(d).slice(0,50));saveRank();
+  const pos=top(g.dif).findIndex(r=>r.id===id)+1;
+  const stars=g.err===0?3:g.err<=3?2:1;
+  $("stars").textContent="⭐".repeat(stars)+"☆".repeat(3-stars);
+  $("big").textContent=g.score;
+  $("place").textContent=pos===1?`¡${player}, eres el número 1! 🥇`:`${player}, quedaste en el lugar #${pos}`;
+  $("detail").textContent=g.err===0?"¡Respondiste todo con confianza, sin errores!":`Completaste la misión con ${g.err} ${g.err===1?"tropiezo":"tropiezos"}. ¡Como Jeremías, seguiste adelante!`;
+  view=g.dif;drawRank($("rankEnd"),g.dif,id);
+  $("end").hidden=false;$("end").scrollTop=0;$("next").focus();
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15,"triangle"),i*120));
+}
+function showStart(clear){
+  $("end").hidden=true;$("start").hidden=false;
+  if(clear)$("name").value="";
+  $("nameMsg").textContent="";drawRank($("rankStart"),view);
+  setTimeout(()=>$("name").focus(),50);
+}
+document.querySelectorAll("[data-lv]").forEach(b=>b.addEventListener("click",()=>{
+  const n=$("name").value.trim().replace(/\s+/g," ");
+  if(!n){const i=$("name");i.classList.remove("bad");void i.offsetWidth;i.classList.add("bad");$("nameMsg").textContent="Primero escribe tu nombre 🙂";i.focus();return}
+  player=n;begin(+b.dataset.lv);
+}));
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter")document.querySelector("[data-lv='"+view+"']").click()});
+$("name").addEventListener("input",()=>{$("nameMsg").textContent="";$("name").classList.remove("bad")});
+$("again").addEventListener("click",()=>begin(g?g.dif:0));
+$("next").addEventListener("click",()=>showStart(true));
+$("mute").addEventListener("click",()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊"});
+function start(d){
+  loadRank();
+  if(d&&typeof d.name==="string")$("name").value=d.name;
+  g={i:0};drawCode();drawStory();g=null;
+  drawRank($("rankStart"),view);
+}
+const NK="actualizados-nombre";
+$("name").addEventListener("change",()=>{try{localStorage.setItem(NK,$("name").value)}catch(e){}});
+let savedName="";try{savedName=localStorage.getItem(NK)||""}catch(e){}
+start({name:savedName});
+}
+</script>
+</body>
+</html>
